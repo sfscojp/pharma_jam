@@ -1,5 +1,5 @@
-const CACHE='pharma-jam-v2.0.0';
-const CRITICAL=['./','./index.html','./style.css?v=2.0','./data.js?v=2.0','./visual.js?v=2.0','./art.js?v=2.0','./cinema-core.js?v=2.0','./app.js?v=2.0'];
+const CACHE='pharma-jam-v3.0.0';
+const CRITICAL=['./','./index.html','./style.css?v=3.0','./data.js?v=3.0','./course-data.js?v=3.0','./exam-cases.js?v=3.0','./visual.js?v=3.0','./art.js?v=3.0','./cinema-core.js?v=3.0','./sound.js?v=3.0','./episodes.js?v=3.0','./lesson-lab.js?v=3.0','./course-ui.js?v=3.0','./app.js?v=3.0'];
 const OPTIONAL=['./manifest.webmanifest','./assets/atelier.png','./assets/family.png','./assets/icon-192.png','./assets/icon-512.png','./assets/water.mp4','./assets/reaction.mp4','./assets/solution.mp4','./assets/titration.mp4','./assets/redox.mp4','./assets/gas.mp4'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(CRITICAL.map(u=>new Request(u,{cache:'reload'})));await Promise.allSettled(OPTIONAL.map(u=>cache.add(new Request(u,{cache:'reload'}))));await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('pharma-jam-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
