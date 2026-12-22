@@ -13,10 +13,10 @@ openModal=function(html){stopEpisode();oldOpenModal(html)};
 closeModal=function(){stopEpisode();oldCloseModal();stopSpeech();setNativeSound(null);changeMood(current==='home'||current==='map'||current==='world'?'garden':'study')};
 openCinema=function(id,mode,from='gallery'){oldOpenCinema(id,mode,from);changeMood(mode==='story'?'victory':mode==='chem'?'study':'garden')};
 function statusPill(l){let s=save.course[l.id];return s?.cleared?'<span class="tag good">✓ 習得</span>':s?.attempts?'<span class="tag rose">復習</span>':'<span class="tag">未学習</span>'}
-function refreshAudioBtn(){const b=$('#audioBtn');if(b)b.textContent=soundButtonText()}
+function refreshAudioBtn(){refreshSoundUI()}
 function learnHero(){
  let l=nextLesson(),s=STAGES[l.world-1],pct=Math.round(courseDone()/LESSONS.length*100);
- app.innerHTML='<section class="hero course-hero"><div class="hero-left"><span class="eyebrow">ジュゼフィーヌの花薬堂</span><h1>花咲く庭から、<br>薬学への道。</h1><p>冴月とジョビーナと一緒に、一つずつ「なぜ？」を解き明かそう。</p><div class="speech study-bubble"><b>'+MOVIE_NAMES[l.child]+'</b>'+E(l.ask)+'</div><div class="hero-actions"><button class="primary" data-course-action="lesson" data-lesson="'+l.id+'">学習をつづける →</button><button class="secondary" data-nav="map">研究地図</button></div><p class="small">'+E(s.title)+' · '+E(l.title)+'</p></div><div class="hero-right"><div class="home-movie-wrap"><img id="homePoster" class="family-art" src="'+FAMILY_IMAGE+'" alt="ジュゼフィーヌと二人の子供"><canvas id="homeMovie" width="960" height="540" hidden aria-label="三人が動く薬草庭園"></canvas><button class="motion-toggle" data-action="homeMotion">Ⅱ</button></div><div class="family-label"><span>ジュゼフィーヌ</span><span>冴月 5歳</span><span>ジョビーナ 4歳</span></div></div></section><div class="section-head"><h2>花薬堂の研究記録</h2><button class="mini" data-course-action="sound">♪ 音・声</button></div><div class="cards">'+stat('❧','レッスン習得',courseDone()+' / '+LESSONS.length)+stat('▤','今日の復習',countDue()+'問')+stat('✎','最新模試',save.exams.at(-1)?.score!==undefined?save.exams.at(-1).score+'点':'未受験')+'</div><div class="card course-road"><div><h2>基礎から入試まで</h2><p class="sub">12の世界・84のレッスン・'+courseCount()+'問（数値違いを含む）</p>'+progressBar(pct)+'<p class="small">進捗 '+pct+'%　習得済みのレッスンも繰り返し遊べます。</p></div><button class="secondary" data-nav="cinema">▶ 思い出の映像</button></div><div class="note">本作は非公式の高校化学学習教材です。入試の合格を保証するものではありません。研究は仮想実験で、実際の処方・治療は扱いません。</div>';
+ app.innerHTML='<section class="hero course-hero"><div class="hero-left"><span class="eyebrow">ジュゼフィーヌの花薬堂</span><h1>花咲く庭から、<br>薬学への道。</h1><p>冴月とジョビーナと一緒に、一つずつ「なぜ？」を解き明かそう。</p><div class="speech study-bubble"><b>'+MOVIE_NAMES[l.child]+'</b>'+E(l.ask)+'</div><div id="soundStartHome" class="sound-welcome"><button class="primary" data-course-action="soundStart">🔊 音楽・キャラクターの声を開始</button><p class="small">最初に一度押してください。</p></div><div class="hero-actions"><button class="primary" data-course-action="lesson" data-lesson="'+l.id+'">学習をつづける →</button><button class="secondary" data-nav="map">研究地図</button></div><p class="small">'+E(s.title)+' · '+E(l.title)+'</p></div><div class="hero-right"><div class="home-movie-wrap"><img id="homePoster" class="family-art" src="'+FAMILY_IMAGE+'" alt="ジュゼフィーヌと二人の子供"><canvas id="homeMovie" width="960" height="540" hidden aria-label="三人が動く薬草庭園"></canvas><button class="motion-toggle" data-action="homeMotion">Ⅱ</button></div><div class="family-label"><span>ジュゼフィーヌ</span><span>冴月 5歳</span><span>ジョビーナ 4歳</span></div></div></section><div class="section-head"><h2>花薬堂の研究記録</h2><button class="mini" data-course-action="sound">♪ 音・声</button></div><div class="cards">'+stat('❧','レッスン習得',courseDone()+' / '+LESSONS.length)+stat('▤','今日の復習',countDue()+'問')+stat('✎','最新模試',save.exams.at(-1)?.score!==undefined?save.exams.at(-1).score+'点':'未受験')+'</div><div class="card course-road"><div><h2>基礎から入試まで</h2><p class="sub">12の世界・84のレッスン・'+courseCount()+'問（数値違いを含む）</p>'+progressBar(pct)+'<p class="small">進捗 '+pct+'%　習得済みのレッスンも繰り返し遊べます。</p></div><button class="secondary" data-nav="cinema">▶ 思い出の映像</button></div><div class="note">本作は非公式の高校化学学習教材です。入試の合格を保証するものではありません。研究は仮想実験で、実際の処方・治療は扱いません。</div>';
  mountHomeMovie(s.id);refreshAudioBtn()
 }
 home=learnHero;
@@ -89,8 +89,8 @@ checkLab=function(){if(labStage&&labStage.target(labState))sfx('clear');else sfx
 finishExam=function(){oldFinishExam();sfx('clear')};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
- if(soundSettings.enabled)setupAudio();
  const d=b.dataset;
+ if(soundSettings.enabled&&!['toggleAudio','soundStart','voiceTest','askVoice','whyVoice','quizVoice','episodeRead','sfxTest'].includes(d.courseAction))setupAudio();
  // The original app handles legacy controls separately.
  if(d.courseChoice!==undefined&&courseQuiz&&!courseQuiz.checked){courseQuiz.chosen=Number(d.courseChoice);sfx();showCourseQuiz();return}
  if(d.nav||d.stage||d.action==='cancelModal')stopSpeech();
@@ -107,7 +107,7 @@ document.addEventListener('click',e=>{
    if(d.courseAction==='quizVoice'){who=MOVIE_NAMES[(courseQuiz.lesson.child+courseQuiz.i)%2+1];line=courseQuiz.questions[courseQuiz.i].question}
    if(d.courseAction==='voiceTest'){who=MOVIE_NAMES[Number(d.person)];line=who==='冴月'?'ママ、今日はどんな研究をするの？':'ママ、お花の中の分子を見てみたいな！'}
    if(d.courseAction==='episodeRead'){[who,line]=window.currentEpisode?.()||episodeBeat(LESSONS[Number(d.lesson)-1],0)}
-   if(!speakLine(who,line)){let status=$('#voiceStatus')||$('#episodeStatus');if(status)status.textContent='日本語の端末音声が利用できません。字幕で学習できます。';else{b.textContent='音声未検出（字幕あり）';b.setAttribute('aria-label','日本語音声が利用できません')}}
+   if(!speakLine(who,line)){let status=$('#voiceStatus')||$('#episodeStatus');if(status)status.textContent=voiceText();else{b.textContent='🔊 読み上げを再試行';b.setAttribute('aria-label','日本語読み上げを再試行')}}
    break;
   }
   case 'startLessonQuiz':startLessonQuiz();break;
@@ -116,12 +116,14 @@ document.addEventListener('click',e=>{
   case 'episode':openLessonEpisode(Number(d.lesson),'gallery');break;
   case 'nextLesson':advanceLesson(Number(d.lesson));break;
   case 'sound':soundPanel();break;
-  case 'toggleAudio':soundSettings.enabled=!soundSettings.enabled;soundStore();if(soundSettings.enabled){setupAudio();sfx('correct')}else stopSpeech();updateSoundGain();refreshAudioBtn();break;
+  case 'toggleAudio':toggleSound();break;
+  case 'soundStart':startSound(true,true);break;
+  case 'sfxTest':soundSettings.enabled=true;soundSettings.sfx=true;soundStore();setupAudio();sfx('test');break;
  }
 },true);
-document.addEventListener('change',e=>{let k=e.target.dataset.sound;if(!k)return;soundSettings[k]=k==='volume'?Number(e.target.value):e.target.checked;soundStore();if(soundSettings.enabled)setupAudio();if(!soundSettings.enabled||!soundSettings.voice)stopSpeech();updateSoundGain();refreshAudioBtn()});
+document.addEventListener('change',e=>{if(e.target.id==='voiceChoice'){soundSettings.voiceURI=e.target.value;soundStore();stopSpeech();return}let k=e.target.dataset.sound;if(!k)return;soundSettings[k]=k==='volume'?Number(e.target.value):e.target.checked;soundStore();if(soundSettings.enabled)setupAudio();else{pauseBgm();if(sfxAudio)sfxAudio.pause()}if(!soundSettings.enabled||!soundSettings.voice)stopSpeech();updateSoundGain();refreshAudioBtn()});
 modal.addEventListener('close',()=>{stopEpisode();stopSpeech()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSpeech();if(ac?.state==='running')ac.suspend().catch(()=>{})}});
+document.addEventListener('visibilitychange',onAudioVisibility);
 if('speechSynthesis' in window)window.speechSynthesis.getVoices();
 go('home',false);
 

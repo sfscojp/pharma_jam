@@ -127,25 +127,25 @@ function attachMoviePlayer(id,mode){
  const canvas=document.getElementById('movieCanvas'),poster=document.getElementById('moviePoster'),caption=document.getElementById('movieCaption'),bar=document.getElementById('movieProgress'),play=document.getElementById('moviePlay'),nativeBtn=document.getElementById('nativeMovie'),nativeArea=document.getElementById('nativeArea'),status=document.getElementById('movieStatus');if(!canvas||!caption||!bar||!play)return;
  const dur=mode==='story'?15:mode==='discovery'?5:9,mini=document.createElement('canvas');let alive=true,paused=false,elapsed=0,last=performance.now(),raf=0,videoEl=null,timer=null,art=null;
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- let lastP=-1,lastBeat='',lastRender=-Infinity;function draw(now){if(!alive||!canvas.isConnected)return;if(!paused&&!reduced)elapsed=Math.min(dur,elapsed+(now-last)/1000);last=now;let p=elapsed/dur;
+ let lastP=-1,lastBeat='',lastRender=-Infinity;function draw(now){if(!alive||!canvas.isConnected)return;if(!paused&&!reduced)elapsed=Math.min(dur,elapsed+(now-last)/1000);last=now;let p=videoEl?Math.min(1,(videoEl.currentTime||0)/dur):elapsed/dur;
   if(p!==lastP&&(lastP<0||paused||now-lastRender>=30||p===1)){if(mode==='chem')drawMovieChem(canvas,id,p,mini);else if(art)drawMovieStory(canvas,art,id,p,mode,mini);lastP=p;lastRender=now}
   let [who,line]=movieBeat(id,mode,p);if(lastBeat!==who+'：'+line){lastBeat=who+'：'+line;caption.textContent=lastBeat;if(typeof speakLine==='function'&&!paused&&!videoEl&&mode!=='chem')speakLine(who,line)}bar.value=p*100;play.textContent=videoEl?'↩ ゲーム内映像に戻る':elapsed>=dur?'↻ もう一度':paused||reduced?'▶ 再生':'Ⅱ 一時停止';if(elapsed>=dur&&!videoEl){paused=true;status.textContent='映像終了。次へ進めます。'}
   raf=requestAnimationFrame(draw)
  }
- function fallback(message){if(typeof setNativeSound==='function')setNativeSound(null);if(timer)clearTimeout(timer);if(videoEl){videoEl.pause();videoEl.remove();videoEl=null}nativeArea.hidden=true;canvas.hidden=false;lastP=-1;elapsed=0;paused=false;last=performance.now();status.textContent=message||'ゲーム内アニメーションを再生中。動画形式に依存しません。'}
+ function fallback(message){if(typeof stopSpeech==='function')stopSpeech();if(typeof setNativeSound==='function')setNativeSound(null);if(timer)clearTimeout(timer);if(videoEl){videoEl.pause();videoEl.remove();videoEl=null}nativeArea.hidden=true;canvas.hidden=false;lastP=-1;lastBeat='';elapsed=0;paused=false;last=performance.now();status.textContent=message||'ゲーム内アニメーションを再生中。動画形式に依存しません。'}
  getMovieArt().then(a=>{if(!alive)return;art=a;lastP=-1;last=performance.now();if(poster)poster.hidden=true;if(!videoEl)canvas.hidden=false;if(!raf)raf=requestAnimationFrame(draw)});
  // Chemistry playback must not wait for artwork, which is unrelated to the 3D models.
  if(mode==='chem'){art={};if(poster)poster.hidden=true;canvas.hidden=false;drawMovieChem(canvas,id,0,mini);last=performance.now();if(!raf)raf=requestAnimationFrame(draw)}
- play.addEventListener('click',()=>{if(videoEl){fallback();return}if(elapsed>=dur){elapsed=0;paused=false;last=performance.now()}else if(reduced){elapsed=Math.min(dur,elapsed+dur/3);paused=true;last=performance.now()}else paused=!paused});
- bar.addEventListener('input',()=>{if(videoEl)fallback();elapsed=Number(bar.value)/100*dur;paused=true});
+ play.addEventListener('click',()=>{if(videoEl){fallback();return}if(elapsed>=dur){elapsed=0;paused=false;last=performance.now()}else if(reduced){elapsed=Math.min(dur,elapsed+dur/3);paused=true;last=performance.now()}else paused=!paused;if(paused){if(typeof stopSpeech==='function')stopSpeech()}else{lastBeat='';if(mode!=='chem'&&typeof speakLine==='function'){let b=movieBeat(id,mode,elapsed/dur);speakLine(b[0],b[1]);lastBeat=b.join('：')}}});
+ bar.addEventListener('input',()=>{if(videoEl)fallback();elapsed=Number(bar.value)/100*dur;paused=true;if(typeof stopSpeech==='function')stopSpeech()});
  if(nativeBtn){nativeBtn.addEventListener('click',()=>{
   if(mode==='discovery')return;
   let filename=(mode==='chem'?'chem-':'story-')+String(id).padStart(2,'0')+'.mp4';if(videoEl)return;
   paused=true;let v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.src='./assets/movies/'+filename;videoEl=v;if(typeof setNativeSound==='function')setNativeSound(v);nativeArea.hidden=false;nativeArea.appendChild(v);status.textContent='MP4を読み込み中…';
   let ready=false;const fail=()=>fallback('MP4を再生できなかったため、同じ内容のゲーム内アニメーションに切り替えました。');
   v.addEventListener('loadeddata',()=>{if(!alive||v!==videoEl)return;ready=true;clearTimeout(timer);canvas.hidden=true;status.textContent='MP4動画。再生を押して視聴できます。'});
-  v.addEventListener('error',fail);v.addEventListener('stalled',()=>{if(!ready)fail()});v.addEventListener('ended',()=>{status.textContent='映像終了。次へ進めます。'});
-  timer=setTimeout(()=>{if(!ready)fail()},5500);v.load();let promise=v.play();if(promise)promise.catch(()=>{if(ready)status.textContent='再生ボタンでMP4を視聴できます。'});
+  if(mode==='story'&&typeof bindNativeNarration==='function')bindNativeNarration(v,t=>movieBeat(id,mode,Math.min(1,t/dur)));v.addEventListener('error',fail);v.addEventListener('stalled',()=>{if(!ready)fail()});v.addEventListener('ended',()=>{status.textContent='映像終了。次へ進めます。'});
+  timer=setTimeout(()=>{if(!ready)fail()},5500);v.load();let promise=v.play();if(promise)promise.catch(()=>{status.textContent='動画の▶再生ボタンを押してください。'});
  })}
  cinemaController={stop(){alive=false;cancelAnimationFrame(raf);clearTimeout(timer);if(videoEl){videoEl.pause();videoEl.removeAttribute('src');videoEl.load();videoEl=null}if(typeof setNativeSound==='function')setNativeSound(null)}};
 }

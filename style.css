@@ -68,3 +68,14 @@
 @media(max-width:750px){.lesson-layout{grid-template-columns:1fr}.course-road{align-items:stretch;flex-direction:column}.audio-toggle{font-size:11px;padding:4px 7px}.header-info{gap:5px}.header-info #level{display:none}.world-banner{min-height:160px;padding:16px 12px 0}.world-banner img{width:90px;height:140px}.world-banner>div{max-width:73%}.child-question{align-items:flex-start}.child-question .actor-small{flex-basis:62px;width:62px;height:90px}.child-ask .actor-small{width:70px;flex-basis:70px;height:104px}.quiz-reactio .actor-small{flex-basis:60px;width:60px;height:84px}.lesson-tile{padding:12px 10px;gap:9px}.lesson-tile .small{font-size:11px}.lesson-tile h3{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.actor-small,.actor-small img,.world-banner img,.why-step{animation:none!important}.actor-small .actor-a{opacity:1}.actor-small .actor-b{opacity:0}.lesson-tile:hover{transform:none}}
 .visual-demo canvas{width:100%;height:auto;display:block;border-radius:12px;margin:12px 0}.visual-demo input[type="range"]{width:100%;accent-color:#60875e;margin:12px 0}.visual-demo label{font-weight:700}.demo-readout{display:flex;flex-direction:column;background:#eff4e6;padding:12px;border-radius:12px;gap:3px;margin-bottom:12px}.demo-readout strong{font-size:20px;color:#35583e}.demo-readout span{font-size:14px;color:#5d715d}
+
+/* v3.1 audio activation and diagnostics */
+.sound-welcome { margin: 12px 0 8px; padding: 10px; border-radius: 14px; background: #f1e6cf; border: 1px solid #dbc89f; }
+.sound-welcome .primary { width:100%; white-space: normal; }
+.sound-welcome .small { margin:5px 0 0; }
+.sound-welcome[hidden], .audio-notice[hidden] { display:none !important; }
+.audio-notice { margin:6px 12px; border:1px solid #e2c7a1; border-radius:10px; background:#fff7e2; padding:7px 10px;font-size:12px; }
+.sound-diagnostics { display:grid; gap:10px; margin:12px 0; }
+.sound-diagnostics select { display:block; width:100%; min-height:42px; margin-top:6px; padding:8px; border:1px solid #bcae93; background:#fff9ef; border-radius:8px; color:#365344; }
+.sound-diagnostics details { border:1px solid #dbc9ad; border-radius:10px; padding:9px; }
+.sound-diagnostics audio { width:100%; }
